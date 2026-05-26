@@ -1,0 +1,485 @@
+{
+  "title": "Test Plan: [DEFECT] TC-005 Dropdown Options Not Rendered Correctly",
+  "ticket": {
+    "id": "KAN-5",
+    "summary": "[DEFECT] TC-005 Dropdown Options Not Rendered Correctly",
+    "type": "Bug",
+    "priority": "High"
+  },
+  "generated_at": "2026-05-27T01:52:14.688748",
+  "domain": "dropdown",
+  "overview": "This test plan covers testing for the dropdown component described in KAN-5: '[DEFECT] TC-005 Dropdown Options Not Rendered Correctly'. The plan spans functional, regression, edge case, security, performance, and UI/UX testing categories to ensure comprehensive quality coverage.",
+  "test_scope": {
+    "in_scope": [
+      "Dropdown rendering and display of all options",
+      "Option selection via mouse and keyboard",
+      "Dropdown open/close behavior",
+      "Keyboard navigation (arrow keys, Enter, Escape)",
+      "ARIA attributes and screen reader accessibility",
+      "Cross-browser rendering (Chrome, Firefox, Safari, Edge)",
+      "Mobile/touch interaction",
+      "Input sanitization and XSS prevention",
+      "Performance with various option counts"
+    ],
+    "out_of_scope": [
+      "Backend data source for dropdown options (unless dropdown is dynamic)",
+      "Form submission logic beyond dropdown value handling",
+      "Page-level navigation and routing",
+      "Authentication and authorization"
+    ]
+  },
+  "test_cases": [
+    {
+      "id": "TC-001",
+      "category": "functional",
+      "title": "Verify all dropdown options are rendered",
+      "description": "Validate that the dropdown displays the complete list of expected options including the default/placeholder option.",
+      "preconditions": [
+        "Page is loaded successfully"
+      ],
+      "steps": [
+        "Navigate to the dropdown page",
+        "Click the dropdown to expand it",
+        "Inspect all visible options"
+      ],
+      "expected_result": "All expected options are visible. For herokuapp dropdown: 'Please select an option', 'Option 1', 'Option 2'. Total of 3 options.",
+      "priority": "High",
+      "test_data": "https://the-internet.herokuapp.com/dropdown"
+    },
+    {
+      "id": "TC-002",
+      "category": "functional",
+      "title": "Select a specific option from dropdown",
+      "description": "Verify that selecting an option from the dropdown works correctly.",
+      "preconditions": [],
+      "steps": [
+        "Navigate to dropdown page",
+        "Click dropdown",
+        "Select 'Option 1'",
+        "Verify selection is reflected"
+      ],
+      "expected_result": "Option 1 is selected. The dropdown displays the selected value. The DOM attribute 'selected' is set on Option 1.",
+      "priority": "High",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-003",
+      "category": "functional",
+      "title": "Select default/placeholder option",
+      "description": "Verify selecting the default placeholder option works.",
+      "preconditions": [],
+      "steps": [
+        "Click dropdown",
+        "Select 'Please select an option'",
+        "Verify state"
+      ],
+      "expected_result": "Default option is selectable. No unintended side effects. Dropdown returns to initial state.",
+      "priority": "Medium",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-004",
+      "category": "functional",
+      "title": "Verify option count matches expected",
+      "description": "Count total number of options in the dropdown programmatically.",
+      "preconditions": [],
+      "steps": [
+        "Navigate to dropdown page",
+        "Use JS or locator to count <option> elements",
+        "Compare with expected count"
+      ],
+      "expected_result": "Number of <option> elements equals 3. No missing or extra options.",
+      "priority": "High",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-005",
+      "category": "functional",
+      "title": "Option text content validation",
+      "description": "Verify each option's visible text matches expected values exactly (no truncation, encoding issues).",
+      "preconditions": [],
+      "steps": [
+        "Navigate to dropdown page",
+        "Get text of each option element",
+        "Assert each text value"
+      ],
+      "expected_result": "Option texts are: 'Please select an option', 'Option 1', 'Option 2'. No special characters, no truncation, no encoding issues.",
+      "priority": "High",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-006",
+      "category": "functional",
+      "title": "Dropdown opening behavior",
+      "description": "Verify the dropdown opens and closes correctly.",
+      "preconditions": [],
+      "steps": [
+        "Click dropdown to open",
+        "Verify expanded state",
+        "Click outside dropdown or press Escape",
+        "Verify collapsed state"
+      ],
+      "expected_result": "Dropdown opens on click showing all options. Closes on outside click or Escape key press.",
+      "priority": "Medium",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-007",
+      "category": "functional",
+      "title": "Keyboard navigation - arrow keys",
+      "description": "Verify dropdown options can be navigated using keyboard arrow keys.",
+      "preconditions": [],
+      "steps": [
+        "Focus the dropdown using Tab",
+        "Press Arrow Down key",
+        "Press Arrow Down again",
+        "Press Arrow Up",
+        "Press Enter to select"
+      ],
+      "expected_result": "Arrow keys navigate between options. Selected option is highlighted. Enter confirms selection.",
+      "priority": "Medium",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-008",
+      "category": "functional",
+      "title": "Keyboard navigation - Escape to close",
+      "description": "Verify pressing Escape closes an open dropdown without changing selection.",
+      "preconditions": [],
+      "steps": [
+        "Focus dropdown",
+        "Press Space or Enter to open",
+        "Press Escape key"
+      ],
+      "expected_result": "Dropdown closes. Previous selection (if any) is preserved. Focus remains on or returns to dropdown element.",
+      "priority": "Medium",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-009",
+      "category": "edge",
+      "title": "Dropdown with no options available",
+      "description": "Verify behavior when dropdown has zero selectable options (edge case for dynamic dropdowns).",
+      "preconditions": [],
+      "steps": [
+        "Navigate to or simulate empty dropdown",
+        "Click to expand",
+        "Observe behavior"
+      ],
+      "expected_result": "Dropdown opens showing no options or a 'No options available' message. No JavaScript errors in console.",
+      "priority": "Medium",
+      "test_data": "Empty <select> element or dynamic dropdown with empty data source"
+    },
+    {
+      "id": "TC-010",
+      "category": "edge",
+      "title": "Dropdown with single option",
+      "description": "Verify behavior when dropdown contains only one option.",
+      "preconditions": [],
+      "steps": [
+        "Navigate to single-option dropdown",
+        "Expand dropdown",
+        "Select the single option"
+      ],
+      "expected_result": "Single option is displayed. Selection works correctly. UI does not appear broken.",
+      "priority": "Low",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-011",
+      "category": "edge",
+      "title": "Rapid open/close toggle",
+      "description": "Verify the dropdown handles rapid clicks without breaking.",
+      "preconditions": [],
+      "steps": [
+        "Click dropdown rapidly 5 times in quick succession (within 1 second)"
+      ],
+      "expected_result": "Dropdown state toggles correctly each time. No visual glitches, no crashes, no console errors.",
+      "priority": "Medium",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-012",
+      "category": "edge",
+      "title": "Dropdown with very long option text",
+      "description": "Verify dropdown handles options with extremely long text.",
+      "preconditions": [],
+      "steps": [
+        "Populate dropdown with an option having 500+ characters",
+        "Open dropdown",
+        "Verify rendering"
+      ],
+      "expected_result": "Long text is either displayed with ellipsis/truncation or wraps. No layout breakage. Full text accessible via tooltip or scroll.",
+      "priority": "Low",
+      "test_data": "'A very long option text...' repeated to 500 characters"
+    },
+    {
+      "id": "TC-013",
+      "category": "edge",
+      "title": "Dropdown options with special characters",
+      "description": "Verify dropdown handles options containing HTML entities and special characters.",
+      "preconditions": [],
+      "steps": [
+        "Add options with: <script>alert(1)</script>, &amp;, <>&\"'",
+        "Open dropdown",
+        "Verify rendering"
+      ],
+      "expected_result": "Special characters are displayed as literal text, not executed as HTML or script. Proper escaping in place (XSS prevention).",
+      "priority": "High",
+      "test_data": "<script>alert(1)</script>, &amp;, &lt;div&gt;, Option with 'quotes'"
+    },
+    {
+      "id": "TC-014",
+      "category": "regression",
+      "title": "Selected option persists after page refresh",
+      "description": "Verify selected dropdown value is maintained after page reload (if applicable).",
+      "preconditions": [],
+      "steps": [
+        "Select 'Option 2'",
+        "Refresh the page (F5)",
+        "Check dropdown state"
+      ],
+      "expected_result": "Dropdown shows the previously selected option or resets to default based on app behavior. State is consistent.",
+      "priority": "Medium",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-015",
+      "category": "regression",
+      "title": "Dropdown in different browser viewport sizes",
+      "description": "Verify dropdown renders correctly across desktop, tablet, and mobile viewports.",
+      "preconditions": [],
+      "steps": [
+        "Test at viewports: 1920x1080, 768x1024 (iPad), 375x812 (iPhone)",
+        "Open dropdown at each viewport"
+      ],
+      "expected_result": "Dropdown renders correctly at all viewports. Options are fully visible and tappable on mobile. No overlap with other elements.",
+      "priority": "High",
+      "test_data": "Viewports: 1920x1080, 768x1024, 375x812"
+    },
+    {
+      "id": "TC-016",
+      "category": "regression",
+      "title": "Dropdown inside scrollable container",
+      "description": "Verify dropdown inside an overflow:scroll container does not clip options.",
+      "preconditions": [],
+      "steps": [
+        "Place dropdown inside a scrollable div",
+        "Scroll to position where dropdown is at boundary",
+        "Open dropdown"
+      ],
+      "expected_result": "Dropdown options overlay correctly. No clipping by parent container boundaries. Dropdown is fully visible.",
+      "priority": "Medium",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-017",
+      "category": "integration",
+      "title": "Dropdown dependent on another field",
+      "description": "Verify cascading/dependent dropdowns update correctly when parent field changes.",
+      "preconditions": [],
+      "steps": [
+        "Change a parent dropdown/field that this dropdown depends on",
+        "Observe option list refresh"
+      ],
+      "expected_result": "Dependent dropdown options update correctly. Stale options removed. New relevant options loaded. Loading indicator shown if async.",
+      "priority": "Medium",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-018",
+      "category": "integration",
+      "title": "Dropdown selection triggers form validation",
+      "description": "Verify form validation correctly considers the selected dropdown value.",
+      "preconditions": [],
+      "steps": [
+        "Leave dropdown on default placeholder",
+        "Submit the form",
+        "Select a valid option",
+        "Submit form again"
+      ],
+      "expected_result": "Form shows validation error when placeholder is selected (if required). Submission succeeds with valid selection.",
+      "priority": "Medium",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-019",
+      "category": "security",
+      "title": "Dropdown XSS injection via option values",
+      "description": "Verify option values are sanitized and scripts are not executed.",
+      "preconditions": [],
+      "steps": [
+        "Inject <img src=x onerror=alert(1)> as an option via browser devtools or API",
+        "Open dropdown",
+        "Select the malicious option"
+      ],
+      "expected_result": "No alert/script executed. Malicious content is displayed as text or sanitized. No XSS vulnerability.",
+      "priority": "High",
+      "test_data": "<img src=x onerror=alert(1)>, javascript:alert(1)"
+    },
+    {
+      "id": "TC-020",
+      "category": "security",
+      "title": "Dropdown option tampering via browser devtools",
+      "description": "Verify server-side validation prevents submission of tampered dropdown values.",
+      "preconditions": [],
+      "steps": [
+        "Open dropdown page",
+        "Inspect element, modify an option value to unauthorized value",
+        "Select tampered option",
+        "Submit form"
+      ],
+      "expected_result": "Server rejects tampered value with appropriate error. Does not process unauthorized value. Does not expose stack trace.",
+      "priority": "High",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-021",
+      "category": "ui",
+      "title": "Dropdown visual styling consistency",
+      "description": "Verify dropdown matches the application's design system.",
+      "preconditions": [],
+      "steps": [
+        "Inspect dropdown styling on page load",
+        "Check focus, hover, selected states"
+      ],
+      "expected_result": "Dropdown has consistent padding, font, colors. Focus indicator is visible. Hover highlights option. Selected option is visually distinct.",
+      "priority": "Medium",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-022",
+      "category": "ui",
+      "title": "Dropdown accessibility - screen reader",
+      "description": "Verify dropdown is navigable with screen reader.",
+      "preconditions": [],
+      "steps": [
+        "Enable screen reader (NVDA/VoiceOver)",
+        "Navigate to dropdown",
+        "Open and select an option"
+      ],
+      "expected_result": "Screen reader announces: dropdown label, number of options, currently selected option. Each option announced when navigating. Selection change announced.",
+      "priority": "Medium",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-023",
+      "category": "ui",
+      "title": "Dropdown accessibility - ARIA attributes",
+      "description": "Verify dropdown has proper ARIA attributes for accessibility.",
+      "preconditions": [],
+      "steps": [
+        "Inspect the <select> or dropdown element",
+        "Check for aria-label, role, aria-expanded, aria-selected attributes"
+      ],
+      "expected_result": "Dropdown has: role='combobox' or proper <select> semantics, aria-expanded updates on open/close, aria-selected on chosen option, associated <label> element present.",
+      "priority": "Medium",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-024",
+      "category": "ui",
+      "title": "Dropdown disabled state",
+      "description": "Verify the dropdown appears and behaves correctly when disabled.",
+      "preconditions": [],
+      "steps": [
+        "Set dropdown to disabled state",
+        "Attempt to click and open",
+        "Attempt keyboard interaction"
+      ],
+      "expected_result": "Dropdown is visually grayed out/disabled. Cannot be clicked to open. Tab skips disabled dropdown. Cursor shows not-allowed.",
+      "priority": "Medium",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-025",
+      "category": "ui",
+      "title": "Dropdown loading state (async options)",
+      "description": "Verify loading indicator when dropdown options are fetched asynchronously.",
+      "preconditions": [],
+      "steps": [
+        "Trigger async dropdown (if applicable)",
+        "Observe loading state before options appear"
+      ],
+      "expected_result": "Spinner or skeleton shown while loading. Options populate once loaded. Smooth transition from loading to loaded state.",
+      "priority": "Low",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-026",
+      "category": "performance",
+      "title": "Dropdown open response time",
+      "description": "Verify dropdown opens within acceptable time.",
+      "preconditions": [],
+      "steps": [
+        "Navigate to dropdown page",
+        "Measure time from click to full option list visible"
+      ],
+      "expected_result": "Dropdown opens and displays options in under 200ms. No perceptible lag.",
+      "priority": "Medium",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-027",
+      "category": "performance",
+      "title": "Dropdown with large number of options",
+      "description": "Verify performance with a very large option set.",
+      "preconditions": [],
+      "steps": [
+        "Populate dropdown with 1000+ options",
+        "Open dropdown",
+        "Scroll through options"
+      ],
+      "expected_result": "Dropdown opens without noticeable delay. Scrolling is smooth with virtualization or indexed rendering. No browser freeze.",
+      "priority": "Medium",
+      "test_data": "1000 dynamically generated options"
+    },
+    {
+      "id": "TC-028",
+      "category": "ui",
+      "title": "Dropdown on mobile devices",
+      "description": "Verify native picker behavior on mobile browser.",
+      "preconditions": [],
+      "steps": [
+        "Open dropdown page on real mobile device or emulator (iOS Safari / Android Chrome)",
+        "Tap dropdown",
+        "Verify native picker interaction"
+      ],
+      "expected_result": "Native OS picker opens on mobile. All options visible. Selection works via touch. Selected value reflected after picker closes.",
+      "priority": "High",
+      "test_data": "Test on: iOS Safari, Android Chrome, Samsung Internet"
+    },
+    {
+      "id": "TC-029",
+      "category": "ui",
+      "title": "Cross-browser dropdown rendering",
+      "description": "Verify dropdown renders consistently across major browsers.",
+      "preconditions": [],
+      "steps": [
+        "Test on: Chrome (latest), Firefox (latest), Edge (latest), Safari (latest)",
+        "Open dropdown in each",
+        "Compare rendering"
+      ],
+      "expected_result": "Dropdown renders consistently across all browsers. No browser-specific rendering bugs. Options all visible.",
+      "priority": "High",
+      "test_data": "N/A"
+    }
+  ],
+  "test_summary": {
+    "total_test_cases": 29,
+    "by_category": {
+      "functional": 8,
+      "edge": 5,
+      "regression": 3,
+      "integration": 2,
+      "security": 2,
+      "ui": 7,
+      "performance": 2
+    },
+    "by_priority": {
+      "High": 10,
+      "Medium": 16,
+      "Low": 3
+    }
+  }
+}

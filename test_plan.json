@@ -1,0 +1,899 @@
+{
+  "title": "Test Plan: VWO Login Dashboard - Complete Authentication & UX Platform",
+  "ticket": {
+    "id": "KAN-21",
+    "summary": "VWO Login Dashboard - Complete Authentication & UX Platform",
+    "type": "Epic",
+    "priority": "High"
+  },
+  "generated_at": "2026-05-27T01:32:42.862383",
+  "overview": "This test plan covers testing for the VWO Login Dashboard - Complete Authentication & UX Platform. The plan spans functional, integration, regression, edge case, security, performance, and UI/UX testing categories to ensure comprehensive quality coverage.",
+  "test_scope": {
+    "in_scope": [
+      "User authentication with email and password",
+      "Input validation and error handling",
+      "Password reset / Forgot Password flow",
+      "Remember Me / persistent sessions",
+      "Multi-Factor Authentication (MFA)",
+      "Single Sign-On (SSO) integration (SAML, OAuth)",
+      "Session management and timeout",
+      "Responsive design across desktop, tablet, and mobile",
+      "Accessibility compliance (WCAG 2.1 AA, screen readers, keyboard nav)",
+      "Security (HTTPS, CSRF, XSS, SQL injection, rate limiting)",
+      "Performance (page load, API response times, concurrent load)",
+      "Dark/Light mode theme support",
+      "Analytics tracking of login events"
+    ],
+    "out_of_scope": [
+      "VWO core platform features (Experiments, Reports, Personalization)",
+      "Account registration flow (separate feature)",
+      "Billing and subscription management",
+      "Third-party integrations beyond SSO identity providers",
+      "Admin user management console"
+    ]
+  },
+  "test_cases": [
+    {
+      "id": "TC-001",
+      "category": "functional",
+      "title": "Successful login with valid credentials",
+      "description": "Verify that a user can log in with a valid email and password.",
+      "preconditions": [
+        "User account exists in the system",
+        "User is not already logged in",
+        "Network connectivity is available"
+      ],
+      "steps": [
+        "Navigate to app.vwo.com login page",
+        "Enter valid email address",
+        "Enter valid password",
+        "Click Login button"
+      ],
+      "expected_result": "User is authenticated and redirected to the VWO dashboard. Session is established.",
+      "priority": "High",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-002",
+      "category": "functional",
+      "title": "Login failure with invalid password",
+      "description": "Verify the system rejects login with an incorrect password.",
+      "preconditions": [
+        "User account exists"
+      ],
+      "steps": [
+        "Navigate to VWO login page",
+        "Enter valid email address",
+        "Enter invalid/wrong password",
+        "Click Login button"
+      ],
+      "expected_result": "Login is rejected. Clear error message displayed: 'Invalid email or password'. Account not locked on first failed attempt.",
+      "priority": "High",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-003",
+      "category": "functional",
+      "title": "Login failure with unregistered email",
+      "description": "Verify the system handles login attempts with an email not in the system.",
+      "preconditions": [],
+      "steps": [
+        "Navigate to login page",
+        "Enter email not registered in VWO (e.g., nonexistent@test.com)",
+        "Enter any password",
+        "Click Login"
+      ],
+      "expected_result": "Login rejected. Error message indicates credentials are invalid (without revealing if email exists).",
+      "priority": "High",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-004",
+      "category": "functional",
+      "title": "Login with empty email field",
+      "description": "Verify validation when email field is left blank.",
+      "preconditions": [],
+      "steps": [
+        "Navigate to login page",
+        "Leave email field empty",
+        "Enter a password",
+        "Click Login"
+      ],
+      "expected_result": "Client-side validation prevents submission. Email field highlighted with error: 'Email is required'.",
+      "priority": "Medium",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-005",
+      "category": "functional",
+      "title": "Login with empty password field",
+      "description": "Verify validation when password field is left blank.",
+      "preconditions": [],
+      "steps": [
+        "Navigate to login page",
+        "Enter valid email",
+        "Leave password empty",
+        "Click Login"
+      ],
+      "expected_result": "Client-side validation prevents submission. Password field highlighted with error: 'Password is required'.",
+      "priority": "Medium",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-006",
+      "category": "functional",
+      "title": "Login with both fields empty",
+      "description": "Verify validation when both fields are empty.",
+      "preconditions": [],
+      "steps": [
+        "Navigate to login page",
+        "Leave both fields empty",
+        "Click Login"
+      ],
+      "expected_result": "Both fields highlighted with respective error messages. Form is not submitted.",
+      "priority": "Medium",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-007",
+      "category": "functional",
+      "title": "Invalid email format - missing @ symbol",
+      "description": "Verify email format validation rejects malformed emails.",
+      "preconditions": [],
+      "steps": [
+        "Navigate to login page",
+        "Enter email without @ (e.g., 'testusergmail.com')",
+        "Enter any password",
+        "Click Login or tab out of email field"
+      ],
+      "expected_result": "Field validation message: 'Please enter a valid email address'. Form submission blocked.",
+      "priority": "Medium",
+      "test_data": "Invalid emails: testusergmail.com, test@, @test.com, test@com"
+    },
+    {
+      "id": "TC-008",
+      "category": "functional",
+      "title": "Email with special characters and unicode",
+      "description": "Verify the system handles emails with valid special characters and international domains.",
+      "preconditions": [],
+      "steps": [
+        "Enter email with special chars: test.user+tag@vwo-test.co.uk",
+        "Enter password",
+        "Click Login"
+      ],
+      "expected_result": "Email accepted as valid format by client-side validation. Authentication proceeds normally.",
+      "priority": "Low",
+      "test_data": "test.user+tag@vwo-test.co.uk, user@münchen.de, 用户@例子.广告"
+    },
+    {
+      "id": "TC-009",
+      "category": "functional",
+      "title": "Password minimum length enforcement",
+      "description": "Verify password field enforces minimum length requirements.",
+      "preconditions": [],
+      "steps": [
+        "Enter email",
+        "Enter password shorter than minimum (e.g., 5 chars)",
+        "Click Login"
+      ],
+      "expected_result": "Validation message indicates minimum password length requirement (e.g., 'Password must be at least 8 characters').",
+      "priority": "Medium",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-010",
+      "category": "functional",
+      "title": "Password complexity requirements check",
+      "description": "Verify password complexity rules are enforced during login.",
+      "preconditions": [],
+      "steps": [
+        "Enter email",
+        "Enter a password that meets only partial complexity rules",
+        "Submit login form"
+      ],
+      "expected_result": "Appropriate error or warning about password requirements. Login proceeds if server-side check passes.",
+      "priority": "Medium",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-011",
+      "category": "functional",
+      "title": "Remember Me - persistent session",
+      "description": "Verify 'Remember Me' checkbox keeps user logged in across browser restarts.",
+      "preconditions": [
+        "User has not manually logged out",
+        "Browser cookies are not cleared"
+      ],
+      "steps": [
+        "Login with valid credentials",
+        "Check 'Remember Me' checkbox",
+        "Close browser completely",
+        "Reopen browser and navigate to app.vwo.com"
+      ],
+      "expected_result": "User is automatically logged in or session persists without re-entering credentials.",
+      "priority": "High",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-012",
+      "category": "functional",
+      "title": "Remember Me - unchecked behavior",
+      "description": "Verify session behavior when 'Remember Me' is not selected.",
+      "preconditions": [],
+      "steps": [
+        "Login without checking Remember Me",
+        "Close browser",
+        "Reopen and navigate to app.vwo.com"
+      ],
+      "expected_result": "User is prompted to log in again. Session does not persist after browser close.",
+      "priority": "Medium",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-013",
+      "category": "functional",
+      "title": "Forgot Password - valid email submission",
+      "description": "Verify the password reset flow is initiated with a registered email.",
+      "preconditions": [
+        "User account exists"
+      ],
+      "steps": [
+        "Click 'Forgot Password' link on login page",
+        "Enter registered email address",
+        "Click Submit/Reset button"
+      ],
+      "expected_result": "Success message: 'Password reset link has been sent to your email.' Reset email delivered to inbox with secure token link.",
+      "priority": "High",
+      "test_data": "Registered email of test user"
+    },
+    {
+      "id": "TC-014",
+      "category": "functional",
+      "title": "Forgot Password - unregistered email",
+      "description": "Verify the system handles password reset for an unregistered email gracefully.",
+      "preconditions": [],
+      "steps": [
+        "Click 'Forgot Password'",
+        "Enter email not in system",
+        "Submit"
+      ],
+      "expected_result": "System should show a generic message like 'If this email is registered, you will receive a password reset link.' to prevent email enumeration.",
+      "priority": "Medium",
+      "test_data": "unregistered_user@example.com"
+    },
+    {
+      "id": "TC-015",
+      "category": "functional",
+      "title": "Forgot Password - expired/invalid token",
+      "description": "Verify the reset password page handles expired tokens.",
+      "preconditions": [],
+      "steps": [
+        "Use an expired password reset link (or tampered token)",
+        "Navigate to the reset page"
+      ],
+      "expected_result": "Error message: 'This password reset link is invalid or has expired. Please request a new one.'",
+      "priority": "Medium",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-016",
+      "category": "functional",
+      "title": "Password reset - new password meets requirements",
+      "description": "Verify user can successfully set a new password via reset flow.",
+      "preconditions": [],
+      "steps": [
+        "Click valid reset link from email",
+        "Enter new password meeting requirements",
+        "Confirm new password",
+        "Submit"
+      ],
+      "expected_result": "Password updated successfully. Confirmation message displayed. User can log in with new password.",
+      "priority": "High",
+      "test_data": "NewPassword123! (meets complexity)"
+    },
+    {
+      "id": "TC-017",
+      "category": "functional",
+      "title": "Password reset - passwords don't match",
+      "description": "Verify validation when new password and confirm password don't match.",
+      "preconditions": [],
+      "steps": [
+        "Click valid reset link",
+        "Enter new password",
+        "Enter different confirmation password",
+        "Submit"
+      ],
+      "expected_result": "Error: 'Passwords do not match.' Form is not submitted.",
+      "priority": "Medium",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-018",
+      "category": "functional",
+      "title": "MFA - valid OTP after correct credentials",
+      "description": "Verify MFA flow when enabled for a user account.",
+      "preconditions": [
+        "MFA is enabled for the test account"
+      ],
+      "steps": [
+        "Login with valid credentials (MFA-enabled account)",
+        "Enter valid OTP from authenticator app/SMS",
+        "Submit"
+      ],
+      "expected_result": "User is authenticated and redirected to dashboard.",
+      "priority": "High",
+      "test_data": "Valid 6-digit OTP"
+    },
+    {
+      "id": "TC-019",
+      "category": "functional",
+      "title": "MFA - invalid OTP",
+      "description": "Verify MFA rejects an incorrect OTP.",
+      "preconditions": [],
+      "steps": [
+        "Login with valid credentials (MFA-enabled)",
+        "Enter invalid/expired OTP",
+        "Submit"
+      ],
+      "expected_result": "Error: 'Invalid verification code. Please try again.' User remains on MFA page. Account not locked after first attempt.",
+      "priority": "High",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-020",
+      "category": "integration",
+      "title": "SSO - SAML login flow",
+      "description": "Verify enterprise SSO login via SAML works correctly.",
+      "preconditions": [
+        "SAML SSO is configured for the organization",
+        "IdP is operational"
+      ],
+      "steps": [
+        "Navigate to VWO login page",
+        "Click 'Login with SSO' or enterprise login option",
+        "Enter company domain/email",
+        "Complete SAML IdP authentication"
+      ],
+      "expected_result": "User is redirected to SAML IdP, authenticated, and returned to VWO dashboard. Proper user profile linked.",
+      "priority": "High",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-021",
+      "category": "integration",
+      "title": "SSO - OAuth (Google) login",
+      "description": "Verify login via Google OAuth provider.",
+      "preconditions": [
+        "Google OAuth is configured in VWO"
+      ],
+      "steps": [
+        "Click 'Login with Google'",
+        "Select/enter Google account credentials",
+        "Complete Google OAuth consent"
+      ],
+      "expected_result": "User is authenticated via Google and redirected to VWO dashboard. Account linked correctly.",
+      "priority": "Medium",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-022",
+      "category": "integration",
+      "title": "Post-login redirect to originally requested URL",
+      "description": "Verify deep-linking: user is redirected to the originally requested page after login.",
+      "preconditions": [],
+      "steps": [
+        "Try accessing a specific VWO page URL directly without being logged in (e.g., /dashboard/experiments)",
+        "Login with valid credentials"
+      ],
+      "expected_result": "After successful login, user is redirected to the originally requested page, not just the default dashboard.",
+      "priority": "Medium",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-023",
+      "category": "integration",
+      "title": "Analytics - login success event tracked",
+      "description": "Verify successful login is tracked in analytics.",
+      "preconditions": [],
+      "steps": [
+        "Enable browser dev tools network tab",
+        "Login with valid credentials",
+        "Check for analytics/tracking calls"
+      ],
+      "expected_result": "A 'login_success' event is fired to the analytics platform with relevant (non-PII) data.",
+      "priority": "Low",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-024",
+      "category": "integration",
+      "title": "Analytics - login failure event tracked",
+      "description": "Verify login failures are captured in analytics.",
+      "preconditions": [],
+      "steps": [
+        "Attempt login with invalid credentials",
+        "Check analytics calls"
+      ],
+      "expected_result": "'login_failed' event is fired. Does NOT include the password in the payload.",
+      "priority": "Low",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-025",
+      "category": "regression",
+      "title": "Session persistence across page navigation",
+      "description": "Verify authenticated session persists across different VWO pages.",
+      "preconditions": [],
+      "steps": [
+        "Login successfully",
+        "Navigate to various sections: Dashboard, Experiments, Reports, Settings",
+        "Navigate back to Dashboard"
+      ],
+      "expected_result": "User stays authenticated. No unexpected logouts or session interruptions.",
+      "priority": "High",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-026",
+      "category": "regression",
+      "title": "Session timeout - automatic logout",
+      "description": "Verify session expires after configured idle timeout.",
+      "preconditions": [],
+      "steps": [
+        "Login successfully",
+        "Leave the session idle for the configured timeout period (e.g., 30 min)",
+        "Try to perform an action"
+      ],
+      "expected_result": "User is redirected to login page with message: 'Your session has expired. Please log in again.' Any unsaved work is handled gracefully.",
+      "priority": "High",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-027",
+      "category": "regression",
+      "title": "Concurrent sessions from different browsers",
+      "description": "Verify behavior when same user logs in from multiple browsers/devices.",
+      "preconditions": [],
+      "steps": [
+        "Login from Chrome on Desktop",
+        "Login from Firefox on same machine (or mobile)",
+        "Use both sessions"
+      ],
+      "expected_result": "Both sessions remain active. No unexpected interference between sessions.",
+      "priority": "Medium",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-028",
+      "category": "regression",
+      "title": "Password change invalidates existing sessions",
+      "description": "Verify all active sessions are terminated after password change.",
+      "preconditions": [],
+      "steps": [
+        "Login in Browser A",
+        "Login in Browser B",
+        "Change password in Browser A",
+        "Attempt action in Browser B"
+      ],
+      "expected_result": "Browser B session is invalidated. User is prompted to log in again in Browser B.",
+      "priority": "High",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-029",
+      "category": "edge",
+      "title": "Login with extremely long email address",
+      "description": "Verify system handles a maximum-length email input.",
+      "preconditions": [],
+      "steps": [
+        "Enter an email address at the maximum allowed character limit (254 chars per RFC)",
+        "Enter valid password",
+        "Click Login"
+      ],
+      "expected_result": "System handles the input without crashes or truncation. Validation works correctly.",
+      "priority": "Low",
+      "test_data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@example.com"
+    },
+    {
+      "id": "TC-030",
+      "category": "edge",
+      "title": "Rapid repeated login attempts (rate limiting)",
+      "description": "Verify brute-force protection through rate limiting.",
+      "preconditions": [],
+      "steps": [
+        "Attempt login with wrong password rapidly 5-10 times",
+        "Attempt login with correct password"
+      ],
+      "expected_result": "After N failed attempts, account or IP is temporarily locked. Message: 'Too many login attempts. Please try again in X minutes.' Legitimate user is notified.",
+      "priority": "High",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-031",
+      "category": "edge",
+      "title": "Login with trailing spaces in email",
+      "description": "Verify email field trims whitespace automatically.",
+      "preconditions": [],
+      "steps": [
+        "Enter '  user@example.com  ' (with leading/trailing spaces) in email field",
+        "Enter valid password",
+        "Click Login"
+      ],
+      "expected_result": "System trims whitespace. Login succeeds. User is not penalized for accidental spaces.",
+      "priority": "Low",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-032",
+      "category": "edge",
+      "title": "Copy-paste login with hidden characters",
+      "description": "Verify the system sanitizes inputs with hidden/non-printable characters.",
+      "preconditions": [],
+      "steps": [
+        "Copy email from a formatted doc (may contain hidden chars)",
+        "Paste into email field",
+        "Enter password",
+        "Submit"
+      ],
+      "expected_result": "System sanitizes input. Login either succeeds or fails with a clear error without crashing.",
+      "priority": "Low",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-033",
+      "category": "edge",
+      "title": "Login during backend maintenance/degraded mode",
+      "description": "Verify graceful handling when backend authentication service is partially degraded.",
+      "preconditions": [],
+      "steps": [
+        "Simulate or wait for backend auth service latency",
+        "Attempt login"
+      ],
+      "expected_result": "System shows a loading state. After timeout, displays 'We're experiencing issues. Please try again later.' No unhandled errors or white screens.",
+      "priority": "Medium",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-034",
+      "category": "security",
+      "title": "SQL Injection in login fields",
+      "description": "Verify the login form is not vulnerable to SQL injection attacks.",
+      "preconditions": [],
+      "steps": [
+        "In email field, enter: ' OR '1'='1' --",
+        "Enter any password",
+        "Click Login"
+      ],
+      "expected_result": "Login is rejected. No SQL errors revealed. Application handles input securely via parameterized queries.",
+      "priority": "High",
+      "test_data": "' OR '1'='1' --, '; DROP TABLE users;--, admin'--"
+    },
+    {
+      "id": "TC-035",
+      "category": "security",
+      "title": "XSS in login fields",
+      "description": "Verify the login form is not vulnerable to Cross-Site Scripting.",
+      "preconditions": [],
+      "steps": [
+        "Enter <script>alert('XSS')</script> in email field",
+        "Enter password",
+        "Click Login or trigger validation"
+      ],
+      "expected_result": "Script is not executed. Input is sanitized/encoded. Error message does not render HTML.",
+      "priority": "High",
+      "test_data": "<script>alert(1)</script>, <img src=x onerror=alert(1)>"
+    },
+    {
+      "id": "TC-036",
+      "category": "security",
+      "title": "Password field - copy/paste disabled (security check)",
+      "description": "Verify password field security attributes.",
+      "preconditions": [],
+      "steps": [
+        "Inspect password input field in devtools",
+        "Check for autocomplete='off' or similar attribute",
+        "Try to copy password from field after typing"
+      ],
+      "expected_result": "Password field has appropriate security attributes (autocomplete='new-password' or 'off'). Password is masked.",
+      "priority": "Medium",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-037",
+      "category": "security",
+      "title": "HTTPS enforcement",
+      "description": "Verify the login page enforces HTTPS and rejects HTTP connections.",
+      "preconditions": [],
+      "steps": [
+        "Attempt to access app.vwo.com/login via HTTP://",
+        "Observe redirect behavior"
+      ],
+      "expected_result": "Request is automatically redirected to HTTPS (301/302). No login data is ever transmitted over HTTP.",
+      "priority": "High",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-038",
+      "category": "security",
+      "title": "CSRF protection on login form",
+      "description": "Verify the login form includes CSRF protection.",
+      "preconditions": [],
+      "steps": [
+        "Inspect login page source/network",
+        "Check for CSRF token in form or cookie"
+      ],
+      "expected_result": "Login form includes a CSRF token. Server validates the token with each login request.",
+      "priority": "Medium",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-039",
+      "category": "security",
+      "title": "Password not exposed in browser devtools",
+      "description": "Verify password is never logged or stored in plaintext by the frontend.",
+      "preconditions": [],
+      "steps": [
+        "Open browser Network tab",
+        "Login with valid credentials",
+        "Examine the login POST request payload"
+      ],
+      "expected_result": "Password is included in the request body over HTTPS (expected), but is NOT logged to console, local storage, session storage, or URL parameters.",
+      "priority": "Medium",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-040",
+      "category": "security",
+      "title": "Session token - HttpOnly and Secure flags",
+      "description": "Verify session cookies have proper security flags.",
+      "preconditions": [],
+      "steps": [
+        "Login successfully",
+        "Inspect browser cookies under Application > Cookies",
+        "Check session cookie attributes"
+      ],
+      "expected_result": "Session cookie has HttpOnly=true, Secure=true, and SameSite=Lax or Strict flags set.",
+      "priority": "Medium",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-041",
+      "category": "performance",
+      "title": "Login page load time < 2 seconds",
+      "description": "Verify login page loads within 2 seconds on standard connection.",
+      "preconditions": [],
+      "steps": [
+        "Clear browser cache",
+        "Navigate to app.vwo.com/login",
+        "Measure time to fully interactive (Lighthouse or Performance API)"
+      ],
+      "expected_result": "Page load time (FCP/LCP) is under 2 seconds on a 10 Mbps connection.",
+      "priority": "High",
+      "test_data": "Use Lighthouse, WebPageTest, or browser DevTools Performance tab"
+    },
+    {
+      "id": "TC-042",
+      "category": "performance",
+      "title": "Login API response time under 1 second",
+      "description": "Verify the login API responds within acceptable time.",
+      "preconditions": [],
+      "steps": [
+        "Open Network tab",
+        "Login with valid credentials",
+        "Check the /auth/login API call timing"
+      ],
+      "expected_result": "Login API call completes in under 1000ms. Under normal load, <500ms is ideal.",
+      "priority": "High",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-043",
+      "category": "performance",
+      "title": "Concurrent login handling",
+      "description": "Verify system handles multiple concurrent logins without degradation.",
+      "preconditions": [],
+      "steps": [
+        "Simulate 50-100 concurrent login requests (using k6/JMeter/Locust)",
+        "Monitor response times and error rates"
+      ],
+      "expected_result": "System maintains <2s average response time. Error rate <1%. No 5xx errors.",
+      "priority": "Medium",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-044",
+      "category": "performance",
+      "title": "Page assets are optimized (minified, compressed)",
+      "description": "Verify login page assets are optimized for performance.",
+      "preconditions": [],
+      "steps": [
+        "Open DevTools Network tab",
+        "Hard reload the login page",
+        "Check for minified JS/CSS and compressed responses (gzip/brotli)"
+      ],
+      "expected_result": "CSS and JS files are minified. Server returns Content-Encoding: gzip or br. Image assets are compressed.",
+      "priority": "Medium",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-045",
+      "category": "ui",
+      "title": "Responsive design - mobile viewport",
+      "description": "Verify the login page renders correctly on mobile devices.",
+      "preconditions": [],
+      "steps": [
+        "Open login page on mobile viewport (375x812 iPhone or 360x800 Android)",
+        "Check layout, spacing, and touch targets"
+      ],
+      "expected_result": "All elements are visible without horizontal scroll. Buttons and inputs are large enough for touch (min 44px tap target). Form is centered and readable.",
+      "priority": "High",
+      "test_data": "Viewports: 375x812 (iPhone), 360x800 (Android), 768x1024 (iPad)"
+    },
+    {
+      "id": "TC-046",
+      "category": "ui",
+      "title": "Dark mode toggle",
+      "description": "Verify the login page supports both Light and Dark mode themes.",
+      "preconditions": [],
+      "steps": [
+        "Toggle system/browser to dark mode",
+        "Navigate to login page",
+        "Toggle back to light mode"
+      ],
+      "expected_result": "Login page adapts to dark mode with appropriate contrast. All form elements remain visible and readable in both modes.",
+      "priority": "Medium",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-047",
+      "category": "ui",
+      "title": "Auto-focus on email input field",
+      "description": "Verify the first input field receives automatic focus on page load.",
+      "preconditions": [],
+      "steps": [
+        "Navigate to login page",
+        "Observe which element has focus without clicking anywhere"
+      ],
+      "expected_result": "Email input field is auto-focused on page load. User can start typing immediately without clicking.",
+      "priority": "Low",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-048",
+      "category": "ui",
+      "title": "Tab navigation through form elements",
+      "description": "Verify full keyboard navigation works for the login form.",
+      "preconditions": [],
+      "steps": [
+        "Press Tab key repeatedly",
+        "Navigate from email → password → Remember Me checkbox → Login button → Forgot Password link → Sign Up link"
+      ],
+      "expected_result": "Focus indicator (outline) is clearly visible on each element. Tab order follows logical visual flow. All interactive elements are reachable.",
+      "priority": "Medium",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-049",
+      "category": "ui",
+      "title": "Loading state during authentication",
+      "description": "Verify a loading indicator is shown while login is processing.",
+      "preconditions": [],
+      "steps": [
+        "Enter credentials (use a throttled network to extend load time)",
+        "Click Login button",
+        "Observe UI state"
+      ],
+      "expected_result": "Login button shows a spinner/loading state and is disabled to prevent double-submission. Text changes to 'Logging in...' or similar.",
+      "priority": "Medium",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-050",
+      "category": "ui",
+      "title": "Error message display and dismissal",
+      "description": "Verify error messages are clear, actionable, and dismissible.",
+      "preconditions": [],
+      "steps": [
+        "Trigger various validation errors (empty fields, invalid format)",
+        "Observe error messages",
+        "Click to dismiss or correct input"
+      ],
+      "expected_result": "Error messages are displayed near the relevant field. Messages are clear and actionable (e.g., 'Please enter a valid email address'). Styling uses accessible color contrast.",
+      "priority": "Medium",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-051",
+      "category": "ui",
+      "title": "Clickable form labels",
+      "description": "Verify that clicking a label focuses its corresponding input field.",
+      "preconditions": [],
+      "steps": [
+        "Click on the 'Email' label text",
+        "Verify the email input receives focus",
+        "Click on 'Password' label",
+        "Verify password input receives focus"
+      ],
+      "expected_result": "Clicking any label focuses the associated input field. This improves accessibility and UX.",
+      "priority": "Low",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-052",
+      "category": "ui",
+      "title": "Registration/sign-up link visibility",
+      "description": "Verify new users can easily find the account creation path.",
+      "preconditions": [],
+      "steps": [
+        "View login page as a non-logged-in user",
+        "Locate sign-up / free trial link"
+      ],
+      "expected_result": "A clear call-to-action for new users is visible (e.g., 'Sign up for free' or 'Start free trial'). Link navigates to registration page.",
+      "priority": "Medium",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-053",
+      "category": "ui",
+      "title": "Screen reader - login form navigation",
+      "description": "Verify the login form is navigable with a screen reader.",
+      "preconditions": [
+        "Screen reader software installed",
+        "ARIA labels present in the HTML"
+      ],
+      "steps": [
+        "Open login page with screen reader (NVDA/VoiceOver/JAWS)",
+        "Tab through all form elements",
+        "Attempt login using only screen reader"
+      ],
+      "expected_result": "All form elements are announced correctly with proper roles and labels. Error messages are announced. Login flow is completable with screen reader only.",
+      "priority": "Medium",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-054",
+      "category": "ui",
+      "title": "High contrast mode support",
+      "description": "Verify the login page works with high contrast accessibility settings.",
+      "preconditions": [],
+      "steps": [
+        "Enable Windows High Contrast mode or browser high contrast extension",
+        "Navigate to login page"
+      ],
+      "expected_result": "All elements remain visible. Text is readable against background. Form borders are visible. No information is conveyed by color alone.",
+      "priority": "Medium",
+      "test_data": "N/A"
+    },
+    {
+      "id": "TC-055",
+      "category": "ui",
+      "title": "WCAG 2.1 AA - color contrast ratios",
+      "description": "Verify text elements meet minimum color contrast requirements.",
+      "preconditions": [],
+      "steps": [
+        "Use a contrast checker tool (e.g., axe DevTools, Lighthouse)",
+        "Check all text elements on the login page"
+      ],
+      "expected_result": "All text meets WCAG AA minimum: 4.5:1 for normal text, 3:1 for large text. Placeholder text meets requirements.",
+      "priority": "Medium",
+      "test_data": "N/A"
+    }
+  ],
+  "test_summary": {
+    "total_test_cases": 55,
+    "by_category": {
+      "functional": 19,
+      "integration": 5,
+      "regression": 4,
+      "edge": 5,
+      "security": 7,
+      "performance": 4,
+      "ui": 11
+    },
+    "by_priority": {
+      "High": 19,
+      "Medium": 28,
+      "Low": 8
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "id": "KAN-5",
+  "summary": "[DEFECT] TC-005 Dropdown Options Not Rendered Correctly",
+  "description": "h3. Issue Description\n\nDuring test case execution, the dropdown options failed to display as expected.\n\nh3. Steps to Reproduce\n\n# Navigate to https://the-internet.herokuapp.com/dropdown\n# Click on the dropdown menu.\n# Verify the list of all available options.\n\nh3. Expected Result\n\nThree options should exist: 'Please select an option', 'Option 1', and 'Option 2'.\n\nh3. Actual Result\n\nThe dropdown does not show the standard options properly. (See screenshot attached).\n\nh3. Priority & Severity\n\n* *Priority: High*\n* *Severity: Major*",
+  "issue_type": "Bug",
+  "priority": "High",
+  "status": "To Do",
+  "labels": [],
+  "project": "KAN",
+  "created": "2026-03-19T17:35:40.370+0530",
+  "updated": "2026-03-19T17:35:41.856+0530",
+  "url": "https://testhimanshu0512.atlassian.net/browse/KAN-5",
+  "acceptance_criteria": [],
+  "linked_issues": []
+}
